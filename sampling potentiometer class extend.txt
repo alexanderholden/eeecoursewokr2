@@ -1,0 +1,62 @@
+sampling potentiometer class extends existing pot calss allowing potentiometers to be sampled automatically 
+constructor initialises the pot using its pin, ref voltage and sampling freq
+ticker periodically calls the potentiometer's sample func
+hardware config
+c1283 initialises LCD
+program states
+
+home	Main menu
+state2	Unused placeholder
+state3	Unused placeholder
+history_loading	Loading animation
+history_set	Displays the previously saved timer
+no_history	Indicates that no timer has been saved
+new_alarm	Allows the user to configure a timer
+countdown	Runs the countdown
+pause	Allows the countdown to be paused
+timer_finished	Indicates that the countdown has ended
+
+two pots initialised using 3.3v ref and a sampling frequency of 200hz, pot 1 is the min, pot 2 is the secv
+
+push button edge dfetcetion prevents holding down the button repeatedly triggering an asction
+
+fire_pressed_current = (fire == 1 && !fire_pressed_prev);
+fire_pressed_prev = (fire == 1);
+
+check if up and down:
+
+bool upPressed = (up.read() > 0.1f); 
+
+had an issue with it triggering multiple times so used edge detection:
+
+bool downNow = (down.read() > 0.1f);
+bool downPressed = (downNow && !down_pressed_prev);
+down_pressed_prev = downNow;
+
+lcd cleared whenever program changes state
+
+if (state != last_state) {
+    lcd.cls();
+
+pot readings retreieved using:, returning normalised readings between 0 and 1  which are converted into mins and sec
+
+float pot1Value = pot1.getCurrentSampleNorm();
+float pot2Value = pot2.getCurrentSampleNorm();
+
+display only updated when either value changes as was getting flickering
+
+if (minutes != displayed_minutes ||
+    seconds != displayed_seconds) {
+
+calcaultes how much time has passed since load timer started. converting it into milli
+
+int elapsed =
+    std::chrono::duration_cast<std::chrono::milliseconds>(
+        history_load_timer.elapsed_time()
+    ).count();
+
+
+barWidth = (remaining * 110) / countdown_duration; 110 is the max width, divided by equal divisions
+
+
+ThisThread::sleep_for(16ms); providesa a 60hz refresh rate
